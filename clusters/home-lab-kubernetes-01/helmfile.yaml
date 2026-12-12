@@ -1,92 +1,18 @@
+# Only the charts that Argo CD cannot manage stay here:
+# - argocd: Argo CD does not manage itself.
+# - victoria-metrics: moves to Argo CD once its Grafana admin password comes
+#   from a SealedSecret (the chart generates a random one on every render).
+# Every other chart is an Argo CD Application in
+# argocd/namespaces/argocd-system/applications.argoproj.io/.
+# CI runs `helmfile apply`, which upgrades a release only when its diff is not
+# empty, so an unrelated push does not start a Helm upgrade.
 repositories:
-- name: frp-operator
-  url: https://zufardhiyaulhaq.com/frp-operator/charts/releases/
-- name: sealed-secrets
-  url: https://bitnami.github.io/sealed-secrets
-- name: jetstack
-  url: https://charts.jetstack.io
-- name: external-dns
-  url: https://kubernetes-sigs.github.io/external-dns/
 - name: argo
   url: https://argoproj.github.io/argo-helm
 - name: vm
   url: https://victoriametrics.github.io/helm-charts/
-- name: prometheus-community
-  url: https://prometheus-community.github.io/helm-charts
-- name: cnpg
-  url: https://cloudnative-pg.github.io/charts
-- name: ot
-  url: https://ot-container-kit.github.io/helm-charts/
-- name: envoyproxy
-  # OCI registry. Charts pulled as oci://docker.io/envoyproxy/{gateway-helm,gateway-crds-helm}.
-  url: docker.io/envoyproxy
-  oci: true
 
 releases:
-- name: prometheus-operator-crds
-  namespace: observability-system
-  version: 31.0.1
-  chart: prometheus-community/prometheus-operator-crds
-
-- name: sealed-secrets
-  namespace: infrastructure
-  version: 2.18.6
-  chart: sealed-secrets/sealed-secrets
-  values:
-  - releases/infrastructure/sealed-secret.yaml
-
-- name: cert-manager
-  namespace: infrastructure
-  version: v1.21.1
-  chart: jetstack/cert-manager
-  values:
-  - releases/infrastructure/cert-manager.yaml
-
-- name: external-dns
-  namespace: infrastructure
-  version: 1.21.1
-  chart: external-dns/external-dns
-  values:
-  - releases/infrastructure/external-dns.yaml
-
-- name: frp-operator
-  namespace: infrastructure
-  version: 1.14.0
-  chart: frp-operator/frp-operator
-  needs:
-  - observability-system/prometheus-operator-crds
-  values:
-  - releases/infrastructure/frp-operator.yaml
-
-- name: cnpg-operator
-  namespace: infrastructure
-  version: 0.29.0
-  chart: cnpg/cloudnative-pg
-  # PodMonitor is enabled in values -> needs the PodMonitor CRD first.
-  needs:
-  - observability-system/prometheus-operator-crds
-  values:
-  - releases/infrastructure/cnpg-operator.yaml
-
-- name: redis-operator
-  namespace: redis-system
-  version: 0.26.1
-  chart: ot/redis-operator
-  values:
-  - releases/redis-system/redis-operator.yaml
-
-# Envoy Gateway CRDs are NOT installed here. The gateway-crds-helm chart renders
-# ~3.4MB of CRDs, which overflows Helm's 1MB release-record Secret. They are
-# installed by the `envoy-gateway-crds` ArgoCD Application instead (ArgoCD uses
-# `helm template` + server-side apply, so there is no release Secret and no size
-# limit). This release is only the controller (crds.enabled: false in values).
-- name: envoy-gateway
-  namespace: envoy-gateway-system
-  version: v1.8.4
-  chart: envoyproxy/gateway-helm
-  values:
-  - releases/envoy-gateway-system/envoy-gateway.yaml
-
 - name: argocd
   namespace: argocd-system
   version: 10.11.6
