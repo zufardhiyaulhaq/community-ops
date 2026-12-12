@@ -1,0 +1,54 @@
+# Gateway path hardening (CWE-647 path confusion). Both patches are enforced.
+# 1. strict-path RBAC: 403 for ; %3B * %2A %25 %2E %00 %0A %0D in the path
+#    (the query string is not checked).
+# 2. HCM: 400 for %2F and %5C (path_with_escaped_slashes_action).
+# context: GATEWAY binds it to every gateway and to no sidecar.
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: gateway-path-hardening-1.32-ef
+  namespace: istio-system
+spec:
+  configPatches:
+    - applyTo: HTTP_FILTER
+      match:
+        context: GATEWAY
+        listener:
+          filterChain:
+            filter:
+              name: envoy.filters.network.http_connection_manager
+        proxy:
+          proxyVersion: ^1\.32.*
+      patch:
+        operation: INSERT_FIRST
+        value:
+          name: strict-path
+          typed_config:
+            "@type": type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC
+            rules_stat_prefix: strict_path_
+            rules:
+              action: DENY
+              policies:
+                non-canonical-path:
+                  permissions:
+                    - url_path:
+                        path:
+                          safe_regex:
+                            regex: '.*(;|%3[bB]|\*|%2[aA]|%25|%2[eE]|%00|%0[aAdD]).*'
+                  principals:
+                    - any: true
+    - applyTo: NETWORK_FILTER
+      match:
+        context: GATEWAY
+        listener:
+          filterChain:
+            filter:
+              name: "envoy.filters.network.http_connection_manager"
+        proxy:
+          proxyVersion: ^1\.32.*
+      patch:
+        operation: MERGE
+        value:
+          typed_config:
+            "@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"
+            path_with_escaped_slashes_action: REJECT_REQUEST

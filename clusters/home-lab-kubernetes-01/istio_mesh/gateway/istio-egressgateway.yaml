@@ -56,6 +56,7 @@ spec:
           proxy.istio.io/config: |
             terminationDrainDuration: 30s
           sidecar.istio.io/statsCompression: "zstd"
+          sidecar.istio.io/statsEvictionInterval: "120s"
         service:
           # Egress is in-cluster only.
           type: ClusterIP

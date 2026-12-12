@@ -81,6 +81,7 @@ spec:
                 - "^listener_manager.*"
                 - "^cluster_manager.*"
           sidecar.istio.io/statsCompression: "zstd"
+          sidecar.istio.io/statsEvictionInterval: "120s"
           sidecar.istio.io/statsHistogramBuckets: |
             {"istiocustom":[0.5,1,5,10,25,50,100,250,500,1000,1500,2500,3000,5000,10000,11500,30000,60000,300000,600000,3600000]}
         service:

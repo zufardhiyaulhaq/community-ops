@@ -57,6 +57,8 @@ spec:
             maxSurge: 1
             maxUnavailable: 0
   meshConfig:
+    pathNormalization:
+      normalization: DECODE_AND_MERGE_SLASHES
     tlsDefaults:
       ecdhCurves:
       - X25519MLKEM768
