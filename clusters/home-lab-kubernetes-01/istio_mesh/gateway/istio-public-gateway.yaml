@@ -52,6 +52,14 @@ spec:
         podAnnotations:
           proxy.istio.io/config: |
             terminationDrainDuration: 30s
+            connectionSettings:
+              globalDownstreamConnectionLimit: 100000
+              httpRequestHeadersTimeout: 10s
+            # Internet-facing: 20000 per listener. 7-day peak was 28 (Dec 2026).
+            runtimeValues:
+              "envoy.resource_limits.listener.0.0.0.0_8080.connection_limit": "20000"
+              "envoy.resource_limits.listener.0.0.0.0_8443.connection_limit": "20000"
+              "envoy.resource_limits.listener.0.0.0.0_20443.connection_limit": "20000"
             gatewayTopology:
               numTrustedProxies: 1
               proxyProtocol: {}
