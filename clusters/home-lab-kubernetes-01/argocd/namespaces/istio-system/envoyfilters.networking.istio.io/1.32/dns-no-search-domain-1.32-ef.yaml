@@ -1,0 +1,24 @@
+# Sidecars resolve STRICT_DNS cluster hostnames exactly as written, without
+# trying every resolv.conf search domain first.
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: dns-no-search-domain-1.32-ef
+  namespace: istio-system
+spec:
+  configPatches:
+  - applyTo: CLUSTER
+    match:
+      context: SIDECAR_OUTBOUND
+      proxy:
+        proxyVersion: ^1\.32.*
+    patch:
+      operation: MERGE
+      value:
+        typed_dns_resolver_config:
+          name: envoy.network.dns_resolver.cares
+          typed_config:
+            "@type": "type.googleapis.com/envoy.extensions.network.dns_resolver.cares.v3.CaresDnsResolverConfig"
+            udp_max_queries: 100
+            dns_resolver_options:
+              no_default_search_domain: true

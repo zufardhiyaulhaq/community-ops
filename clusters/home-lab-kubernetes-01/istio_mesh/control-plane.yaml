@@ -26,6 +26,10 @@ spec:
             value: "true"
           - name: PILOT_ENABLE_IP_AUTOALLOCATE
             value: "true"
+          # 1.32: pilot_envoy_filter_status per EnvoyFilter, so a patch that
+          # stops matching shows up as a metric, not only a log warning.
+          - name: PILOT_ENVOY_FILTER_STATS
+            value: "true"
         serviceAnnotations:
           service.kubernetes.io/topology-aware-hints: auto
         affinity:
@@ -57,6 +61,8 @@ spec:
             maxSurge: 1
             maxUnavailable: 0
   meshConfig:
+    pathNormalization:
+      normalization: DECODE_AND_MERGE_SLASHES
     tlsDefaults:
       ecdhCurves:
       - X25519MLKEM768
@@ -65,7 +71,7 @@ spec:
     tcpKeepalive:
       time: 60s
       probes: 3
-      interval: 60s
+      interval: 10s
     accessLogFile: /dev/stdout
     accessLogEncoding: JSON
     accessLogFormat: |

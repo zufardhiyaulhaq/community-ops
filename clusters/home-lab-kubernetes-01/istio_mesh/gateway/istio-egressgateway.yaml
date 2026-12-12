@@ -55,7 +55,9 @@ spec:
         podAnnotations:
           proxy.istio.io/config: |
             terminationDrainDuration: 30s
-          sidecar.istio.io/statsCompression: "zstd"
+            connectionSettings:
+              globalDownstreamConnectionLimit: 100000
+          sidecar.istio.io/statsEvictionInterval: "120s"
         service:
           # Egress is in-cluster only.
           type: ClusterIP
