@@ -1,0 +1,51 @@
+# Was a helmfile release until Dec 2026. Argo renders it with `helm template`,
+# so there is no Helm release Secret and no pending-upgrade lock.
+# releaseName and namespace match the old release, so Argo adopts the live
+# objects in place (same names and selectors).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: external-dns
+  namespace: argocd-system
+spec:
+  project: default
+  source:
+    repoURL: https://kubernetes-sigs.github.io/external-dns/
+    chart: external-dns
+    targetRevision: 1.21.1
+    helm:
+      releaseName: external-dns
+      valuesObject:
+        # kubernetes-sigs external-dns (migrated from bitnami). registry.k8s.io images.
+        provider:
+          name: cloudflare
+
+        env:
+          - name: CF_API_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: cloudflare-dns
+                key: cloudflare_api_token
+
+        sources:
+          - crd
+
+        policy: create-only
+        interval: "1m"
+        logLevel: debug
+
+        resources:
+          requests:
+            cpu: 16m
+            memory: 16Mi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: infrastructure
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=false
+    # Large CRDs overflow the client-side last-applied annotation (262144 bytes).
+    - ServerSideApply=true

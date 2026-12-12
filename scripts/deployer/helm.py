@@ -7,7 +7,7 @@ class HelmDeployer():
     # TODO add ability to dryrun the helm release
     def deploy(self, dryrun=False):
         if dryrun == False:
-            command = ["helmfile", "--kube-context", self.cluster, "sync"]
+            command = ["helmfile", "--kube-context", self.cluster, "apply"]
             output = self.shell.execute(command)
             print(output)
 

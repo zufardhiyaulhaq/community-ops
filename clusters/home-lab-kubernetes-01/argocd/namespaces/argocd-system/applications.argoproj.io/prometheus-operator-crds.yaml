@@ -1,0 +1,28 @@
+# Was a helmfile release until Dec 2026. Argo renders it with `helm template`,
+# so there is no Helm release Secret and no pending-upgrade lock.
+# releaseName and namespace match the old release, so Argo adopts the live
+# objects in place (same names and selectors).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prometheus-operator-crds
+  namespace: argocd-system
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: prometheus-operator-crds
+    targetRevision: 31.0.1
+    helm:
+      releaseName: prometheus-operator-crds
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: observability-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=false
+    # Large CRDs overflow the client-side last-applied annotation (262144 bytes).
+    - ServerSideApply=true

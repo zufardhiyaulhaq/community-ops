@@ -1,0 +1,54 @@
+# Was a helmfile release until Dec 2026. Argo renders it with `helm template`,
+# so there is no Helm release Secret and no pending-upgrade lock.
+# releaseName and namespace match the old release, so Argo adopts the live
+# objects in place (same names and selectors).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: frp-operator
+  namespace: argocd-system
+spec:
+  project: default
+  source:
+    repoURL: https://zufardhiyaulhaq.com/frp-operator/charts/releases/
+    chart: frp-operator
+    targetRevision: 1.14.0
+    helm:
+      releaseName: frp-operator
+      valuesObject:
+        operator:
+          # image of frp-operator
+          image: "ghcr.io/zufardhiyaulhaq/frp-operator"
+          # tag of frp-operator image
+          tag: "v0.16.0"
+          # number of replica for deployment
+          replica: 1
+
+        # v0.13.0 does more work (client metrics, ServerPool) than the chart's default
+        # limits (200m/100Mi) allow on an ARM Pi. Under that starvation the liveness
+        # probe (/healthz, hardcoded 1s timeout) times out and the kubelet SIGKILLs the
+        # manager every ~98s, so it never recreates the frpc tunnel pod. Raise the
+        # limits so the health goroutine is always schedulable within 1s.
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: "1"
+            memory: 256Mi
+
+        metrics:
+          serviceMonitor:
+            enabled: true
+            interval: 30s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: infrastructure
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=false
+    # Large CRDs overflow the client-side last-applied annotation (262144 bytes).
+    - ServerSideApply=true

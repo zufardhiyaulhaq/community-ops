@@ -1,0 +1,64 @@
+# Was a helmfile release until Dec 2026. Argo renders it with `helm template`,
+# so there is no Helm release Secret and no pending-upgrade lock.
+# releaseName and namespace match the old release, so Argo adopts the live
+# objects in place (same names and selectors).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd-system
+spec:
+  project: default
+  source:
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    targetRevision: v1.21.1
+    helm:
+      releaseName: cert-manager
+      valuesObject:
+        cainjector:
+          enabled: true
+          replicaCount: 1
+          resources:
+            requests:
+              cpu: 16m
+              memory: 16Mi
+
+        extraArgs:
+          - '--cluster-resource-namespace=infrastructure'
+
+        installCRDs: true
+
+        webhook:
+          replicaCount: 1
+          resources:
+            requests:
+              cpu: 16m
+              memory: 16Mi
+
+        resources:
+          requests:
+            cpu: 16m
+            memory: 16Mi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: infrastructure
+  ignoreDifferences:
+  # caBundle is filled in at runtime (cert-manager cainjector), not rendered by the chart.
+  - group: admissionregistration.k8s.io
+    kind: ValidatingWebhookConfiguration
+    jqPathExpressions:
+    - .webhooks[]?.clientConfig.caBundle
+  - group: admissionregistration.k8s.io
+    kind: MutatingWebhookConfiguration
+    jqPathExpressions:
+    - .webhooks[]?.clientConfig.caBundle
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=false
+    # Large CRDs overflow the client-side last-applied annotation (262144 bytes).
+    - ServerSideApply=true
+    - RespectIgnoreDifferences=true

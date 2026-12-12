@@ -1,0 +1,53 @@
+# Was a helmfile release until Dec 2026. Argo renders it with `helm template`,
+# so there is no Helm release Secret and no pending-upgrade lock.
+# releaseName and namespace match the old release, so Argo adopts the live
+# objects in place (same names and selectors).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: redis-operator
+  namespace: argocd-system
+spec:
+  project: default
+  source:
+    repoURL: https://ot-container-kit.github.io/helm-charts/
+    chart: redis-operator
+    targetRevision: 0.26.1
+    helm:
+      releaseName: redis-operator
+      valuesObject:
+        # OT-Container-Kit redis-operator (chart 0.26.1 / appVersion 0.26.0).
+        redisOperator:
+          imageName: quay.io/opstree/redis-operator
+          # Pin the v-prefixed tag: the chart default is the appVersion "0.26.0" (no v),
+          # which 404s on quay. v0.26.0 exists and is multi-arch (amd64 + arm64).
+          imageTag: "v0.26.0"
+          # Watch all namespaces (cluster-scoped operator).
+          watchNamespace: ""
+          webhook: false
+
+        replicas: 1
+
+        # Low spec for the Raspberry Pi lab (chart default is 500m/500Mi req+limit).
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+
+        rbac:
+          enabled: true
+          scope: cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: redis-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=false
+    # Large CRDs overflow the client-side last-applied annotation (262144 bytes).
+    - ServerSideApply=true
