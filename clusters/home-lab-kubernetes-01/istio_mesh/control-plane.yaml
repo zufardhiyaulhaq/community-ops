@@ -139,7 +139,9 @@ spec:
         "upstream_header_bytes_received": "%UPSTREAM_HEADER_BYTES_RECEIVED%",
         "request_headers_bytes": "%REQUEST_HEADERS_BYTES%",
         "response_headers_bytes": "%RESPONSE_HEADERS_BYTES%",
-        "downstream_header_bytes_received": "%DOWNSTREAM_HEADER_BYTES_RECEIVED%"
+        "downstream_header_bytes_received": "%DOWNSTREAM_HEADER_BYTES_RECEIVED%",
+        "downstream_tls_group": "%DOWNSTREAM_TLS_GROUP%",
+        "upstream_tls_group": "%UPSTREAM_TLS_GROUP%"
       }
     dnsRefreshRate: 240s
     defaultConfig:
