@@ -1,0 +1,5 @@
+resources:
+- runtime-manager.yaml
+namespace: runtime-manager
+commonLabels:
+  namespace: runtime-manager

@@ -12,3 +12,4 @@ resources:
 - envoy-gateway-system
 - pergent-sh
 - pergent
+- runtime-manager
