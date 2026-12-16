@@ -1,0 +1,59 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: runtime-manager-pg
+  namespace: runtime-manager
+spec:
+  # Single primary, no replica (no HA) and no backup. Losing this volume loses
+  # the catalog, the audit log and the stored ArgoCD token. The addons keep
+  # running: they are ArgoCD Applications.
+  instances: 1
+
+  # runtime-manager is tested with PostgreSQL 17, so do not take the operator's
+  # default (18). Multi-arch (amd64 + arm64).
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.11-system-trixie
+
+  primaryUpdateStrategy: unsupervised
+  primaryUpdateMethod: switchover
+
+  storage:
+    size: 2Gi
+    storageClass: local-path
+
+  # Very low spec for the Raspberry Pi lab.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+
+  postgresql:
+    parameters:
+      shared_buffers: "128MB"
+      # One runtime-manager replica opens up to 29 connections. A rollout runs
+      # 2 for a short time (58).
+      max_connections: "80"
+
+  monitoring:
+    # DB instance metrics (:9187). PodMonitor CRD is present in the cluster.
+    enablePodMonitor: true
+
+  bootstrap:
+    initdb:
+      database: runtime_manager
+      owner: runtime_manager
+      # Password initially auto-generated; overridden declaratively below.
+
+  # The role password comes from the sealed runtime-manager-env Secret, the same
+  # one the chart mounts (existingSecret). It holds username and password (read
+  # here) and a DATABASE_URL with the same password.
+  managed:
+    roles:
+    - name: runtime_manager
+      ensure: present
+      login: true
+      superuser: false
+      passwordSecret:
+        name: runtime-manager-env

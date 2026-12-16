@@ -1,0 +1,4 @@
+namespace: runtime-manager
+commonLabels:
+  namespace: runtime-manager
+  owner: zufardhiyaulhaq

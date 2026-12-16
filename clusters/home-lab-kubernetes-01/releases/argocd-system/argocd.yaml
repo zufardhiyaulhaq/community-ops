@@ -50,6 +50,20 @@ configs:
     requests:
       cpu: 32m
       memory: 64Mi
+  cm:
+    # API token only, no password login. runtime-manager uses it.
+    accounts.runtime-manager: apiKey
+  rbac:
+    # The policy of runtime-manager v0.1.0 (docs/setup/argocd.md), without
+    # write access to cluster records: adopting a cluster only reads them.
+    policy.csv: |
+      p, role:runtime-manager, clusters, get, *, allow
+      p, role:runtime-manager, projects, create, addons-*, allow
+      p, role:runtime-manager, projects, get, addons-*, allow
+      p, role:runtime-manager, projects, update, addons-*, allow
+      p, role:runtime-manager, projects, delete, addons-*, allow
+      p, role:runtime-manager, applications, *, addons-*/*, allow
+      g, runtime-manager, role:runtime-manager
   # Register the Envoy Gateway OCI Helm registry so the envoy-gateway-crds
   # Application can pull oci://docker.io/envoyproxy/gateway-crds-helm. Public,
   # anonymous pull -> no credentials.

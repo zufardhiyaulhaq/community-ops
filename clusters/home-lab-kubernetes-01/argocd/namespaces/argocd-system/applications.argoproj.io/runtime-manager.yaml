@@ -1,0 +1,51 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: runtime-manager-app
+  namespace: argocd-system
+spec:
+  project: default
+  source:
+    repoURL: https://zufardhiyaulhaq.github.io/runtime-manager/charts/releases
+    chart: runtime-manager
+    targetRevision: 0.1.0
+    helm:
+      releaseName: runtime-manager
+      valuesObject:
+        # Chart 0.1.0 runs runtime-manager v0.1.0 (amd64 + arm64).
+
+        # Sealed Secret in runtime-manager, mounted with envFrom: DATABASE_URL,
+        # RUNTIME_MANAGER_DB_KEY and RM_ADMIN_TOKEN, plus username/password read
+        # by CNPG (see clusters.postgresql.cnpg.io/runtime-manager-pg.yaml).
+        existingSecret: runtime-manager-env
+
+        # One replica is enough for the lab.
+        replicaCount: 1
+
+        # Prometheus metrics on their own port and ClusterIP Service. The
+        # VictoriaMetrics operator converts the ServiceMonitor to a scrape.
+        metrics:
+          enabled: true
+          serviceMonitor:
+            enabled: true
+
+        # Not exposed: use kubectl port-forward. An admin here can install
+        # anything on the cluster. The web UI needs auth.oidc, which is not set
+        # yet, so for now only the API works, with the static token.
+        config:
+          auth:
+            static_tokens:
+            - name: admin
+              token_env: RM_ADMIN_TOKEN
+              groups: [admins]
+            roles:
+              admin: [admins]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: runtime-manager
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=false
