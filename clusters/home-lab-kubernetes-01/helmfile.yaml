@@ -10,7 +10,7 @@ repositories:
 releases:
 - name: argocd
   namespace: argocd-system
-  version: 10.11.6
+  version: 10.20.12
   chart: argo/argo-cd
   values:
   - releases/argocd-system/argocd.yaml
