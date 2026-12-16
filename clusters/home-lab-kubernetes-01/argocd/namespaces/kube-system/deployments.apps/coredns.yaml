@@ -1,0 +1,30 @@
+# Partial patch on the CoreDNS Deployment that k3s manages. Argo CD owns only the
+# fields below (server-side apply), and k3s keeps owning the image and the rest.
+# k3s sets no replicas and no affinity, so the two do not conflict.
+#
+# Why: the only CoreDNS pod ran on pi-05, the 4 GB control plane. When pi-05
+# stalled on 2026-12-16, the cluster lost DNS and the public sites went down.
+# Both pods stay off the control plane, because while the API server is down
+# nothing removes a dead CoreDNS endpoint, and its share of lookups would fail.
+# k3s already spreads the pods over different nodes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coredns
+  namespace: kube-system
+  annotations:
+    # Validate=false: a partial Deployment has no selector.
+    # Prune=false, Delete=false: Argo CD must never delete CoreDNS.
+    argocd.argoproj.io/sync-options: ServerSideApply=true,Validate=false,Prune=false,Delete=false
+    argocd.argoproj.io/compare-options: ServerSideDiff=true
+spec:
+  replicas: 2
+  template:
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: node-role.kubernetes.io/control-plane
+                operator: DoesNotExist
