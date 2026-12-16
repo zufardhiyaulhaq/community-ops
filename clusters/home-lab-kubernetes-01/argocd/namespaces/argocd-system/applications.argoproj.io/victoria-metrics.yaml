@@ -18,7 +18,7 @@ spec:
   source:
     repoURL: https://victoriametrics.github.io/helm-charts/
     chart: victoria-metrics-k8s-stack
-    targetRevision: 0.97.0
+    targetRevision: 0.100.2
     helm:
       releaseName: victoria-metrics
       valuesObject:
@@ -111,12 +111,41 @@ spec:
               cpu: 64m
               memory: 64Mi
 
+        # Chart 0.100.0 turned these dashboards off by default, and the sync job
+        # deletes them. Keep the ones that fit this cluster.
+        defaultDashboards:
+          dashboards:
+            apiserver:
+              enabled: true
+            k8s-resources-cluster:
+              enabled: true
+            k8s-resources-namespace:
+              enabled: true
+            k8s-resources-node:
+              enabled: true
+            k8s-resources-nodes-overview:
+              enabled: true
+            k8s-resources-pod:
+              enabled: true
+            k8s-resources-workload:
+              enabled: true
+            k8s-resources-workloads-namespace:
+              enabled: true
+            node-cluster-rsrc-use:
+              enabled: true
+            node-rsrc-use:
+              enabled: true
+            nodes:
+              enabled: true
+            persistentvolumesusage:
+              enabled: true
+
         grafana:
           enabled: true
-          # The chart ships 13.2.3. 13.2.4 to 13.2.8 are security releases. Remove this
-          # when the chart ships 13.2.8 or later.
+          # The chart ships 13.3.2. 13.3.3 is a security release. Remove this when the
+          # chart ships 13.3.3 or later.
           image:
-            tag: 13.2.8-distroless
+            tag: 13.3.3-distroless
           # Fixed admin login from the grafana-admin SealedSecret. Without it the chart
           # generates a new random password on every render, and Argo never gets in sync.
           admin:
