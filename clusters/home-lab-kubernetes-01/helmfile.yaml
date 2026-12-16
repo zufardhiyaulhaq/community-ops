@@ -1,7 +1,4 @@
-# Only the charts that Argo CD cannot manage stay here:
-# - argocd: Argo CD does not manage itself.
-# - victoria-metrics: moves to Argo CD once its Grafana admin password comes
-#   from a SealedSecret (the chart generates a random one on every render).
+# Only argocd stays here: Argo CD does not manage itself.
 # Every other chart is an Argo CD Application in
 # argocd/namespaces/argocd-system/applications.argoproj.io/.
 # CI runs `helmfile apply`, which upgrades a release only when its diff is not
@@ -9,8 +6,6 @@
 repositories:
 - name: argo
   url: https://argoproj.github.io/argo-helm
-- name: vm
-  url: https://victoriametrics.github.io/helm-charts/
 
 releases:
 - name: argocd
@@ -19,10 +14,3 @@ releases:
   chart: argo/argo-cd
   values:
   - releases/argocd-system/argocd.yaml
-
-- name: victoria-metrics
-  namespace: observability-system
-  version: 0.97.0
-  chart: vm/victoria-metrics-k8s-stack
-  values:
-  - releases/observability-system/victoria-metrics.yaml
