@@ -113,6 +113,10 @@ spec:
 
         grafana:
           enabled: true
+          # The chart ships 13.2.3. 13.2.4 to 13.2.8 are security releases. Remove this
+          # when the chart ships 13.2.8 or later.
+          image:
+            tag: 13.2.8-distroless
           # Fixed admin login from the grafana-admin SealedSecret. Without it the chart
           # generates a new random password on every render, and Argo never gets in sync.
           admin:

@@ -13,3 +13,7 @@ spec:
     - operation:
         hosts: 
         - grafana.zufardhiyaulhaq.com
+        # Grafana's own metrics need no login. vmagent scrapes them in the cluster.
+        notPaths:
+        - /metrics
+        - /metrics/*

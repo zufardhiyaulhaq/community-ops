@@ -1,3 +1,10 @@
+# No argo-cd chart ships v3.5.13 (newest chart is on v3.6.6, which has the same
+# security bugs), so pin the image. Remove this when the chart version moves to
+# v3.6.7 or later.
+global:
+  image:
+    tag: v3.5.13
+
 crds:
   install: true
 
