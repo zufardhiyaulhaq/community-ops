@@ -8,11 +8,11 @@ spec:
   source:
     repoURL: https://zufardhiyaulhaq.github.io/runtime-manager/charts/releases
     chart: runtime-manager
-    targetRevision: 0.1.0
+    targetRevision: 0.2.0
     helm:
       releaseName: runtime-manager
       valuesObject:
-        # Chart 0.1.0 runs runtime-manager v0.1.0 (amd64 + arm64).
+        # Chart 0.2.0 runs runtime-manager v0.2.0 (amd64 + arm64).
 
         # Sealed Secret in runtime-manager, mounted with envFrom: DATABASE_URL,
         # RUNTIME_MANAGER_DB_KEY and RM_ADMIN_TOKEN, plus username/password read
@@ -30,8 +30,8 @@ spec:
             enabled: true
 
         # Not exposed: use kubectl port-forward. An admin here can install
-        # anything on the cluster. The web UI needs auth.oidc, which is not set
-        # yet, so for now only the API works, with the static token.
+        # anything on the cluster. The web UI shows a login page: paste the
+        # RM_ADMIN_TOKEN value there. The API takes the same token as a bearer.
         config:
           auth:
             static_tokens:
