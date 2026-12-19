@@ -8,11 +8,11 @@ spec:
   source:
     repoURL: https://zufardhiyaulhaq.github.io/runtime-manager/charts/releases
     chart: runtime-manager
-    targetRevision: 0.3.0
+    targetRevision: 0.4.0
     helm:
       releaseName: runtime-manager
       valuesObject:
-        # Chart 0.3.0 runs runtime-manager v0.3.0 (amd64 + arm64).
+        # Chart 0.4.0 runs runtime-manager v0.4.0 (amd64 + arm64).
 
         # Sealed Secret in runtime-manager, mounted with envFrom: DATABASE_URL,
         # RUNTIME_MANAGER_DB_KEY and RM_ADMIN_TOKEN, plus username/password read
@@ -34,6 +34,8 @@ spec:
         # RM_ADMIN_TOKEN value there. The API takes the same token as a bearer.
         # Add ArgoCD in Admin > ArgoCD: URL http://argocd-server.argocd-system.svc,
         # namespace argocd-system, and a token of the runtime-manager ArgoCD account.
+        # Namespaces are managed in the cluster's Namespaces tab. ArgoCD reads
+        # their chart from the same public Helm repo as this chart.
         config:
           auth:
             static_tokens:
