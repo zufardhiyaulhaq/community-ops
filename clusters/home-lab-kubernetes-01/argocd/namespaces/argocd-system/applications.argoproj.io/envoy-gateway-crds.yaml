@@ -11,14 +11,15 @@ spec:
     # overflow Helm's 1MB release-record are not a problem here.
     repoURL: docker.io/envoyproxy
     chart: gateway-crds-helm
-    targetRevision: v1.8.4
+    targetRevision: v1.9.5
     helm:
       releaseName: gateway-crds
       valuesObject:
         crds:
           gatewayAPI:
             enabled: true
-            # standard channel = Gateway API v1.5.1 GA/beta resources.
+            # standard channel = Gateway API v1.6.1 GA/beta resources
+            # (v1.6 adds TCPRoute and UDPRoute to standard; EG 1.9 needs them).
             channel: standard
           envoyGateway:
             enabled: true

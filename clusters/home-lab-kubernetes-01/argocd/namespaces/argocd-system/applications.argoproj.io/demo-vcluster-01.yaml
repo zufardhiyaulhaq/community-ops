@@ -208,7 +208,7 @@ spec:
                   crds:
                     enabled: true
                 timeout: 10m
-              # Envoy Gateway v1.9.2 (latest stable) bundles Gateway API v1.6.1 +
+              # Envoy Gateway v1.9.5 bundles Gateway API v1.6.1 +
               # Envoy Gateway CRDs. enableBackend is required by FastGateway (it
               # programs Envoy Gateway Backend resources). rateLimit wires the
               # ratelimit service to the Redis above; enabling it makes Envoy
@@ -216,7 +216,7 @@ spec:
               - chart:
                   name: gateway-helm
                   repo: oci://docker.io/envoyproxy
-                  version: v1.9.2
+                  version: v1.9.5
                 release:
                   name: envoy-gateway
                   namespace: envoy-gateway-system
