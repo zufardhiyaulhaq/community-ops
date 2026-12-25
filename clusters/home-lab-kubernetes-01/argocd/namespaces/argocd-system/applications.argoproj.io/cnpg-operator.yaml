@@ -12,19 +12,23 @@ spec:
   source:
     repoURL: https://cloudnative-pg.github.io/charts
     chart: cloudnative-pg
-    targetRevision: 0.29.0
+    targetRevision: 0.29.2
     helm:
       releaseName: cnpg-operator
       valuesObject:
-        # CloudNativePG operator (chart cloudnative-pg 0.29.0 / appVersion 1.30.0).
+        # CloudNativePG operator (chart cloudnative-pg 0.29.2 / appVersion 1.30.2),
+        # with the operator image pinned one patch ahead to 1.30.3.
         # Homelab: single replica (upstream default is 3).
         replicaCount: 1
 
         image:
           repository: ghcr.io/cloudnative-pg/cloudnative-pg
-          # Pin the operator to 1.30.0 (matches chart 0.29.0's appVersion).
-          # On upgrade, bump the chart version in helmfile.yaml and this tag together.
-          tag: "1.30.0"
+          # Pin the operator to 1.30.3 for GHSA-725c-v6f3-3fwv and the Go/gRPC fixes.
+          # No chart ships 1.30.3 yet. Its only CRD change drops the
+          # smartShutdownTimeout default (180) from the schema and sets the same
+          # value in code, so chart 0.29.2's 1.30.2 CRDs are safe with it.
+          # On upgrade, bump targetRevision above and this tag together.
+          tag: "1.30.3"
           pullPolicy: IfNotPresent
 
         crds:
