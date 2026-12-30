@@ -6,12 +6,19 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://gopaytech.github.io/pergent.sh/charts/releases
-    chart: pergent-sh
-    targetRevision: 0.39.0
+    # TEMPORARY, for the failover test: the chart and the image of main, from
+    # before the next release. It goes back to the Helm repository afterwards.
+    repoURL: https://github.com/gopaytech/pergent.sh.git
+    path: charts/pergent-sh
+    targetRevision: 2eba9a50e5b455359bd191418ea41f696e7a4540
     helm:
       releaseName: pergent-sh
       valuesObject:
+        # TEMPORARY, for the failover test.
+        image:
+          tag: sha-2eba9a5
+        replicaCount: 1
+
         # Chart 0.39.0 runs pergent.sh v0.39.0 and review Jobs default to the
         # pergent v0.18.0 image (pinned by digest); both are multi-arch (amd64 + arm64).
 
