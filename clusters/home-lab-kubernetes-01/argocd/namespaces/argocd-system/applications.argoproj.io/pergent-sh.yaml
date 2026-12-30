@@ -17,7 +17,7 @@ spec:
         # TEMPORARY, for the failover test.
         image:
           tag: sha-2eba9a5
-        replicaCount: 1
+        replicaCount: 2
 
         # Chart 0.39.0 runs pergent.sh v0.39.0 and review Jobs default to the
         # pergent v0.18.0 image (pinned by digest); both are multi-arch (amd64 + arm64).
