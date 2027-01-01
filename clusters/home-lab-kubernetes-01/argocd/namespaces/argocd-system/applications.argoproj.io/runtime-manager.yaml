@@ -8,11 +8,11 @@ spec:
   source:
     repoURL: https://zufardhiyaulhaq.github.io/runtime-manager/charts/releases
     chart: runtime-manager
-    targetRevision: 0.6.0
+    targetRevision: 0.7.0
     helm:
       releaseName: runtime-manager
       valuesObject:
-        # Chart 0.6.0 runs runtime-manager v0.6.0 (amd64 + arm64).
+        # Chart 0.7.0 runs runtime-manager v0.7.0 (amd64 + arm64).
 
         # Sealed Secret in runtime-manager, mounted with envFrom: DATABASE_URL,
         # RUNTIME_MANAGER_DB_KEY and RM_ADMIN_TOKEN, plus username/password read
@@ -38,7 +38,7 @@ spec:
         # their chart from the same public Helm repo as this chart.
         # Onboard another cluster in Clusters > Onboard cluster: paste its
         # kubeconfig. It is not stored.
-        # Add a git or HTTP addon catalog in Admin > Sources.
+        # Add an addon catalog or a cluster inventory in Admin > Sources.
         config:
           auth:
             static_tokens:
