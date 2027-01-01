@@ -8,11 +8,11 @@ spec:
   source:
     repoURL: https://zufardhiyaulhaq.github.io/runtime-manager/charts/releases
     chart: runtime-manager
-    targetRevision: 0.7.0
+    targetRevision: 0.8.0
     helm:
       releaseName: runtime-manager
       valuesObject:
-        # Chart 0.7.0 runs runtime-manager v0.7.0 (amd64 + arm64).
+        # Chart 0.8.0 runs runtime-manager v0.8.0 (amd64 + arm64).
 
         # Sealed Secret in runtime-manager, mounted with envFrom: DATABASE_URL,
         # RUNTIME_MANAGER_DB_KEY and RM_ADMIN_TOKEN, plus username/password read
@@ -39,14 +39,7 @@ spec:
         # Onboard another cluster in Clusters > Onboard cluster: paste its
         # kubeconfig. It is not stored.
         # Add an addon catalog or a cluster inventory in Admin > Sources.
-        config:
-          auth:
-            static_tokens:
-            - name: admin
-              token_env: RM_ADMIN_TOKEN
-              groups: [admins]
-            roles:
-              admin: [admins]
+        # No config is needed: the admin token is the only login.
   destination:
     server: https://kubernetes.default.svc
     namespace: runtime-manager
