@@ -231,7 +231,7 @@ spec:
                           redis:
                             url: redis.redis-system.svc.cluster.local:6379
                 timeout: 10m
-              # FastGateway 1.6.0 (backend/frontend v0.7.0). database.type:
+              # FastGateway 1.7.0 (backend/frontend v0.8.0). database.type:
               # internal deploys the chart's own single-replica postgres:16-alpine
               # StatefulSet, so no external DB or CNPG operator per session.
               # Secrets auto-generate on first install (ephemeral; no sealed
@@ -239,7 +239,7 @@ spec:
               - chart:
                   name: fastgateway
                   repo: https://charts.fastgateway.dev/releases/
-                  version: 1.6.0
+                  version: 1.7.0
                 release:
                   name: fastgateway
                   namespace: fastgateway-system
