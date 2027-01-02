@@ -8,21 +8,21 @@ spec:
   source:
     repoURL: https://charts.fastgateway.dev/releases/
     chart: fastgateway
-    targetRevision: 1.6.0
+    targetRevision: 1.7.0
     helm:
       releaseName: fastgateway
       valuesObject:
         # Backend/frontend images are public multi-arch (amd64 + arm64) on ghcr.
-        # Pinned to immutable release tags (backend v0.7.0, frontend v0.7.0), so
+        # Pinned to immutable release tags (backend v0.8.0, frontend v0.8.0), so
         # pullPolicy IfNotPresent is correct (reproducible; no re-pull churn).
         # Chart-default resources suit the Pi lab.
         backend:
           image:
-            tag: v0.7.0
+            tag: v0.8.0
             pullPolicy: IfNotPresent
         frontend:
           image:
-            tag: v0.7.0
+            tag: v0.8.0
             pullPolicy: IfNotPresent
         database:
           type: external
