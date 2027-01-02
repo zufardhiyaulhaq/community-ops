@@ -27,9 +27,15 @@ spec:
         extraArgs:
           - '--cluster-resource-namespace=infrastructure'
 
+        # ML-DSA (post-quantum) keys are alpha in cert-manager 1.22. The gate
+        # must be on in both the controller and the webhook. FastGateway uses it
+        # for its experimental ML-DSA certificates.
+        featureGates: "MLDSAPrivateKeys=true"
+
         installCRDs: true
 
         webhook:
+          featureGates: "MLDSAPrivateKeys=true"
           replicaCount: 1
           resources:
             requests:

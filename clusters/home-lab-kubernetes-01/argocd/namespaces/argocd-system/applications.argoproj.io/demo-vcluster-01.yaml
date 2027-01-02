@@ -207,6 +207,9 @@ spec:
                 values: |-
                   crds:
                     enabled: true
+                  featureGates: "MLDSAPrivateKeys=true"
+                  webhook:
+                    featureGates: "MLDSAPrivateKeys=true"
                 timeout: 10m
               # Envoy Gateway v1.10.1 bundles Gateway API v1.6.1 +
               # Envoy Gateway CRDs. enableBackend is required by FastGateway (it
