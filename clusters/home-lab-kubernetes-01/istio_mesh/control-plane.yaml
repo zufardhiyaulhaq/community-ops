@@ -196,12 +196,15 @@ spec:
               args:
               - |
                 set -e
-                for port in 15000 15004; do
-                  iptables -I OUTPUT 1 -o lo -p tcp --dport "$port" \
-                    -m owner ! --uid-owner 1337 ! --uid-owner 0 \
-                    -j REJECT --reject-with tcp-reset
-                done
+                # iptables accepts --uid-owner only once per owner match, so
+                # allow each UID with its own RETURN rule in a dedicated chain.
+                iptables -N ISTIO_ADMIN_LOCKDOWN
+                iptables -A ISTIO_ADMIN_LOCKDOWN -m owner --uid-owner 1337 -j RETURN
+                iptables -A ISTIO_ADMIN_LOCKDOWN -m owner --uid-owner 0 -j RETURN
+                iptables -A ISTIO_ADMIN_LOCKDOWN -p tcp -j REJECT --reject-with tcp-reset
+                iptables -I OUTPUT 1 -o lo -p tcp -m multiport --dports 15000,15004 -j ISTIO_ADMIN_LOCKDOWN
                 iptables -S OUTPUT
+                iptables -S ISTIO_ADMIN_LOCKDOWN
               resources:
                 requests:
                   cpu: 10m
