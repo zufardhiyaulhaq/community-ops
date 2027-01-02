@@ -175,3 +175,50 @@ spec:
       # workloads to apply.
       injectedAnnotations:
         sidecar.istio.io/statsEvictionInterval: "120s"
+      # Lock the Envoy admin API (15000) and the istio-agent debug port (15004)
+      # to the proxy itself. Both listen on 127.0.0.1 in the pod's shared
+      # network namespace and have no authentication, so any container in the
+      # pod could read /config_dump (every cluster, route, endpoint and Lua
+      # filter pushed to the proxy). This extra init container adds an iptables
+      # rule that resets loopback connections to those ports unless they come
+      # from UID 1337 (Envoy, pilot-agent) or UID 0 (the container runtime,
+      # which is how `kubectl port-forward` and so `istioctl proxy-config`
+      # connect). Limits: a container running as root still gets through, and
+      # it relies on istio-init-style iptables (no Istio CNI on this cluster).
+      # Pods that set inject.istio.io/templates (e.g. gateways) are not affected.
+      templates:
+        lockdown-envoy-admin: |
+          spec:
+            initContainers:
+            - name: istio-lockdown-admin
+              image: "{{ .ProxyImage }}"
+              command: ["/bin/sh", "-c"]
+              args:
+              - |
+                set -e
+                for port in 15000 15004; do
+                  iptables -I OUTPUT 1 -o lo -p tcp --dport "$port" \
+                    -m owner ! --uid-owner 1337 ! --uid-owner 0 \
+                    -j REJECT --reject-with tcp-reset
+                done
+                iptables -S OUTPUT
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  cpu: 100m
+                  memory: 64Mi
+              securityContext:
+                runAsUser: 0
+                runAsGroup: 0
+                runAsNonRoot: false
+                allowPrivilegeEscalation: false
+                privileged: false
+                readOnlyRootFilesystem: false
+                capabilities:
+                  drop: ["ALL"]
+                  add: ["NET_ADMIN", "NET_RAW"]
+      defaultTemplates:
+      - sidecar
+      - lockdown-envoy-admin
